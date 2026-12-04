@@ -36,4 +36,10 @@ class User extends Authenticatable
     {
         return $this->hasMany(ReadingHistory::class);
     }
+
+    // Fitur like: relasi ke like yang dibuat user
+    public function workLikes()
+    {
+        return $this->hasMany(WorkLike::class);
+    }
 }

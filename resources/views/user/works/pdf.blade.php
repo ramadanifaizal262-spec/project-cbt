@@ -56,7 +56,7 @@
 
     <h2>Konten Karya</h2>
     <div class="content">
-        {!! nl2br(e($work->content)) !!}
+        {!! nl2br(e($work->content)) !!} //n12br digunakan untuk menampilkan konten karya dengan format
     </div>
 </body>
 

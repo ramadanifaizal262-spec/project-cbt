@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Daftar Karya')
@@ -22,7 +21,7 @@
             </a>
         </header>
         @if(session('success'))
-            <div class="alert alert-success">{{ session('success') }}</div>
+        <div class="alert alert-success">{{ session('success') }}</div>
         @endif
 
         <section class="content-card">
@@ -36,42 +35,35 @@
 
             <form method="GET" class="filter-form">
 
-                <input type="text"
-                       name="search"
-                       placeholder="Cari judul karya..."
-                       value="{{ request('search') }}">
+                <input type="text" name="search" placeholder="Cari judul karya..." value="{{ request('search') }}">
 
-                <select name="category_id">
+                <select name="category">
                     <option value="">Semua Kategori</option>
-
-                    @foreach($categories as $category)
-                        <option value="{{ $category->id }}"
-                            @selected(request('category_id') == $category->id)>
-                            {{ $category->name }}
-                        </option>
-                    @endforeach
+                    <option value="Cerpen">Cerpen</option>
+                    <option value="Puisi">Puisi</option>
+                    <option value="Artikel">Artikel</option>
+                    <option value="Esai">Esai</option>
+                    <option value="Opini">Opini</option>
                 </select>
 
-                <select name="genre_id">
+                <select name="genre">
                     <option value="">Semua Genre</option>
-
-                    @foreach($genres as $genre)
-                        <option value="{{ $genre->id }}"
-                            @selected(request('genre_id') == $genre->id)>
-                            {{ $genre->name }}
-                        </option>
-                    @endforeach
+                    <option value="Fiksi">Fiksi</option>
+                    <option value="Non Fiksi">Non Fiksi</option>
+                    <option value="Persahabatan">Persahabatan</option>
+                    <option value="Kehidupan">Kehidupan</option>
+                    <option value="Pendidikan">Pendidikan</option>
                 </select>
 
                 <select name="sort">
                     <option value="terbaru">Terbaru</option>
-                    <option value="terlama" @selected(request('sort') == 'terlama')>
+                    <option value="terlama" @selected(request('sort')=='terlama' )>
                         Terlama
                     </option>
-                    <option value="az" @selected(request('sort') == 'az')>
+                    <option value="az" @selected(request('sort')=='az' )>
                         A - Z
                     </option>
-                    <option value="za" @selected(request('sort') == 'za')>
+                    <option value="za" @selected(request('sort')=='za' )>
                         Z - A
                     </option>
                 </select>
@@ -100,73 +92,67 @@
                     <tbody>
 
                         @forelse($works as $work)
-                            <tr>
-                                <td>{{ $works->firstItem() + $loop->index }}</td>
+                        <tr>
+                            <td>{{ $works->firstItem() + $loop->index }}</td>
 
-                                <td>{{ $work->title }}</td>
+                            <td>{{ $work->title }}</td>
 
-                                <td>{{ $work->user->name ?? '-' }}</td>
+                            <td>{{ $work->user->name ?? '-' }}</td>
 
-                                <td>{{ $work->category->name ?? '-' }}</td>
+                            <td>{{ $work->category->name ?? '-' }}</td>
 
-                                <td>{{ $work->genre->name ?? '-' }}</td>
+                            <td>{{ $work->genre->name ?? '-' }}</td>
 
-                                <td>{{ $work->created_at->format('d/m/Y') }}</td>
+                            <td>{{ $work->created_at->format('d/m/Y') }}</td>
 
-                                <td>
-                                    <div class="action-buttons">
+                            <td>
+                                <div class="action-buttons">
 
-                                        <a href="{{ route('works.show', $work->id) }}">
-                                            Detail
-                                        </a>
+                                    <a href="{{ route('works.show', $work->id) }}">
+                                        Detail
+                                    </a>
 
-                                        <a href="{{ route('works.download', $work->id) }}">
-                                            Unduh PDF
-                                        </a>
+                                    <a href="{{ route('works.download', $work->id) }}">
+                                        Unduh PDF
+                                    </a>
 
-                                        @if($work->user_id == auth()->id())
+                                    @if($work->user_id == auth()->id())
 
-                                            <a href="{{ route('works.edit', $work->id) }}">
-                                                Edit
-                                            </a>
+                                    <a href="{{ route('works.edit', $work->id) }}">
+                                        Edit
+                                    </a>
+                                    
+                                    <form action="{{ route('works.destroy', $work->id) }}" method="POST"
+                                        onsubmit="return confirm('Yakin ingin menghapus karya ini?')">
 
-                                            <form action="{{ route('works.destroy', $work->id) }}"
-                                                  method="POST"
-                                                  onsubmit="return confirm('Yakin ingin menghapus karya ini?')">
+                                        @csrf
+                                        @method('DELETE')
 
-                                                @csrf
-                                                @method('DELETE')
+                                        <button type="submit">Hapus</button>
 
-                                                <button type="submit">Hapus</button>
+                                    </form>
 
-                                            </form>
+                                    @endif
 
-                                        @endif
-
-                                    </div>
-                                </td>
-                            </tr>
+                                </div>
+                            </td>
+                        </tr>
 
                         @empty
-                            <tr>
-                                <td colspan="7" class="empty">
-                                    Tidak ada karya yang ditemukan.
-                                </td>
-                            </tr>
+                        <tr>
+                            <td colspan="7" class="empty">
+                                Tidak ada karya yang ditemukan.
+                            </td>
+                        </tr>
                         @endforelse
 
                     </tbody>
                 </table>
 
             </div>
-
             {{ $works->links() }}
-
         </section>
-
     </main>
-
 </div>
 
 @endsection
-

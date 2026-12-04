@@ -44,7 +44,7 @@
 
             <div class="stat-card">
                 <span>Total Genre</span>
-                <h2>{{ $totalGenres }}</h2>
+                <h2>{{ $totalGenres }}</h2> 
             </div>
 
         </section>

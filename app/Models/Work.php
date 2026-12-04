@@ -38,4 +38,20 @@ class Work extends Model
     {
         return $this->hasMany(ReadingHistory::class);
     }
+
+    // Fitur like: relasi ke tabel work_likes
+    public function likes()
+    {
+        return $this->hasMany(WorkLike::class);
+    }
+
+    // Fitur like: cek user sudah like karya ini atau belum
+    public function isLikedBy(?User $user): bool
+    {
+        if (! $user) {
+            return false;
+        }
+
+        return $this->likes()->where('user_id', $user->id)->exists();
+    }
 }

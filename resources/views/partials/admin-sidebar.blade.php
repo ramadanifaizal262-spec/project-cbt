@@ -17,6 +17,11 @@
            class="{{ request()->routeIs('admin.works.*') ? 'active' : '' }}">
             Daftar Karya
         </a>
+
+        <a href="{{ route('admin.users.index') }}"
+           class="{{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
+            Kelola Akun
+        </a>
     </nav>
 
     <div class="sidebar-bottom">

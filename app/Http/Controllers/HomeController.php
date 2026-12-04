@@ -10,9 +10,18 @@ class HomeController extends Controller
     public function index()
     {
         $works = Work::with(['category', 'user'])
+            ->withCount('likes') // Fitur like: hitung jumlah like tiap karya
             ->latest()
             ->paginate(8);
 
-        return view('home', compact('works'));
+        // Fitur populer: ambil 3 karya dengan like terbanyak
+        $popularWorks = Work::with(['category', 'user'])
+            ->withCount('likes')
+            ->having('likes_count', '>', 0)
+            ->orderByDesc('likes_count')
+            ->take(3)
+            ->get();
+
+        return view('home', compact('works', 'popularWorks'));
     }
 }

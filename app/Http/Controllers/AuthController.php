@@ -29,7 +29,7 @@ class AuthController extends Controller
             $user = Auth::user();
             if (!($user instanceof User)) {
                 abort(403, 'Akun pengguna tidak valid.');
-            }
+            }// untuk memastikan login berhasil, dan user yang login adalah instance dari model User
 
             if ($user->role === 'admin') {
                 return redirect()->route('admin.dashboard');
@@ -57,7 +57,7 @@ class AuthController extends Controller
         ]);
 
         $adminEmail = strtolower((string) config('app.admin_email'));
-        $role = strtolower($validated['email']) === $adminEmail ? 'admin' : 'user';
+        $role = strtolower($validated['email']) === $adminEmail ? 'admin' : 'user'; //strlower untuk memastikan perbandingan email tidak case-sensitive
 
         $user = User::create([
             'name' => $validated['name'],
@@ -82,8 +82,8 @@ class AuthController extends Controller
     {
         Auth::logout();
 
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        $request->session()->invalidate(); 
+        $request->session()->regenerateToken(); //untuk mencegah serangan CSRF setelah logout
 
         return redirect()->route('home');
     }

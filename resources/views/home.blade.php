@@ -58,6 +58,46 @@
         </div>
     </section>
 
+    {{-- Fitur populer: menampilkan karya dengan like terbanyak --}}
+    <section class="public-works">
+        <div class="section-heading">
+            <h2>Paling Disukai</h2>
+            <p>Karya yang paling banyak disukai warga Wikrama.</p>
+        </div>
+
+        <div class="public-work-grid">
+            @forelse($popularWorks as $work)
+            <article class="public-work-card">
+                <div class="public-work-meta">
+                    <span class="work-category">{{ $work->category->name ?? 'Tanpa kategori' }}</span>
+                    <span>{{ $work->likes_count }} suka</span>
+                </div>
+
+                <h3>{{ $work->title }}</h3>
+                <p>{{ Str::limit(strip_tags($work->content), 130) }}</p>
+
+                <div class="public-work-footer">
+                    <small>Oleh {{ $work->user->name ?? '-' }}</small>
+
+                    @auth
+                    @if(auth()->user()->role === 'admin')
+                    <a href="{{ route('admin.works.show', $work) }}">Baca selengkapnya</a>
+                    @else
+                    <a href="{{ route('works.show', $work) }}">Baca selengkapnya</a>
+                    @endif
+                    @else
+                    <a href="{{ route('login') }}">Masuk untuk membaca</a>
+                    @endauth
+                </div>
+            </article>
+            @empty
+            <div class="empty-state-card">
+                <p>Belum ada karya yang disukai.</p>
+            </div>
+            @endforelse
+        </div>
+    </section>
+
     <section class="public-works" id="karya">
         <div class="section-heading">
             <h2>Karya Terbaru</h2>
@@ -69,6 +109,7 @@
             <article class="public-work-card">
                 <div class="public-work-meta">
                     <span class="work-category">{{ $work->category->name ?? 'Tanpa kategori' }}</span>
+                    <span>{{ $work->likes_count }} suka</span>
                 </div>
 
                 <h3>{{ $work->title }}</h3>

@@ -41,7 +41,7 @@
                     <tbody>
                         @forelse($histories as $history)
                             <tr>
-                                <td>{{ $histories->firstItem() + $loop->index }}</td>
+                                <td>{{ $histories->firstItem() + $loop->index }}</td> {{-- untuk no urut --}}
                                 <td>{{ $history->work->title ?? 'Karya tidak tersedia' }}</td>
                                 <td>{{ $history->work->user->name ?? '-' }}</td>
                                 <td>{{ $history->work->category->name ?? '-' }}</td>

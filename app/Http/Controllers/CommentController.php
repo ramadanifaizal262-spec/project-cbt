@@ -29,7 +29,7 @@ class CommentController extends Controller
     // Hapus komentar: pemilik komentar atau admin
     public function destroy(Comment $comment)
     {
-        $isOwner = Auth::id() === $comment->user_id;
+        $isOwner = Auth::id() === $comment->user_id; // Memeriksa apakah pengguna yang login adalah pemilik komentar
         $isAdmin = Auth::user()?->role === 'admin';
 
         abort_unless($isOwner || $isAdmin, 403);

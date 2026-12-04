@@ -11,6 +11,8 @@ use Maatwebsite\Excel\Concerns\WithMapping;
 
 class WorksExport implements FromCollection, WithHeadings, WithMapping, ShouldAutoSize
 {
+    private int $no = 0;
+
     public function collection(): Enumerable
     {
         return Work::with(['user', 'category', 'genre'])->latest()->get();
@@ -31,11 +33,10 @@ class WorksExport implements FromCollection, WithHeadings, WithMapping, ShouldAu
 
     public function map(mixed $row): array
     {
-        static $no = 0;
-        $no++;
+        $this->no++;
 
         return [
-            $no,
+            $this->no,
             $row->title,
             $row->user->name ?? '-',
             $row->category->name ?? '-',

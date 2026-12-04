@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Exports\WorksExport;
 use App\Models\Work;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;
 
 class AdminWorkController extends Controller
@@ -23,7 +24,7 @@ class AdminWorkController extends Controller
             })
             ->latest()
             ->paginate(10)
-            ->withQueryString();
+            ->withQueryString(); //untuk mempertahankan query string saat melakukan pagination masksud
 
         return view('admin.works.index', compact('works'));
     }
@@ -32,9 +33,20 @@ class AdminWorkController extends Controller
     public function show(Work $work)
     {
         // Ditambahkan: muat komentar untuk ditampilkan di detail admin
-        $work->load(['user', 'category', 'genre', 'comments' => fn($q) => $q->with('user')->latest()]);
+        $work->load([
+            'user',
+            'category',
+            'genre',
+            'comments' => function ($q) {
+                $q->with('user')->latest();
+            }
+        ]);
+        $work->loadCount('likes'); // Fitur like: hitung jumlah like
 
-        return view('admin.works.show', compact('work'));
+        // Fitur like: cek apakah admin sudah like karya ini
+        $isLiked = $work->likes()->where('user_id', Auth::id())->exists();
+
+        return view('admin.works.show', compact('work', 'isLiked'));
     }
 
     // Export seluruh data karya ke Excel
@@ -42,5 +54,4 @@ class AdminWorkController extends Controller
     {
         return Excel::download(new WorksExport, 'data-karya.xlsx');
     }
-
 }

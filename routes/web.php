@@ -8,6 +8,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\WorkController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminWorkController;
+use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\CommentController; // Ditambahkan: komentar
 use App\Http\Controllers\ReadingHistoryController; // Ditambahkan: riwayat baca
 
@@ -63,12 +64,12 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     Route::get('/works/{work}', [WorkController::class, 'show'])
         ->name('works.show');
 
-    // Ditambahkan: halaman riwayat baca
+    //  halaman riwayat baca
     Route::get('/history', [ReadingHistoryController::class, 'index'])
         ->name('history.index');
 });
 
-// Ditambahkan: komentar bisa dilakukan user dan admin
+// komentar bisa dilakukan user dan admin
 Route::middleware('auth')->group(function () {
     Route::post('/works/{work}/comments', [CommentController::class, 'store'])
         ->name('works.comments.store');
@@ -77,16 +78,20 @@ Route::middleware('auth')->group(function () {
     Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])
         ->name('comments.destroy');
 
-    // Unduh karya sebagai PDF
+    // Unduh  PDF
     Route::get('/works/{work}/download', [WorkController::class, 'downloadPdf'])
         ->name('works.download');
+
+    // Fitur like
+    Route::post('/works/{work}/like', [WorkController::class, 'toggleLike'])
+        ->name('works.like');
 });
 
 // ADMIN
 Route::prefix('admin')
     ->name('admin.')
     ->middleware(['auth', 'admin'])
-    ->group(function () {
+    ->group(function () { //prefix untuk mengagabungkan semua route admin, sehingga tidak perlu menulis 'admin.' di setiap nama route
 
         Route::get('/dashboard', [AdminController::class, 'index'])
             ->name('dashboard');
@@ -99,4 +104,10 @@ Route::prefix('admin')
 
         Route::get('/works/{work}', [AdminWorkController::class, 'show'])
             ->name('works.show');
+
+        Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+        Route::get('/users/{user}/edit', [AdminUserController::class, 'edit'])->name('users.edit');
+        Route::put('/users/{user}', [AdminUserController::class, 'update'])->name('users.update');
+        Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
     });
+    

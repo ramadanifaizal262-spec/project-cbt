@@ -17,13 +17,13 @@ class WorkController extends Controller
     {
         $works = Work::with(['category', 'genre', 'user'])
             ->when($request->search, function ($query, $search) {
-                $query->where('title', 'like', "%{$search}%");
+                $query->where('title', 'like', "%{$search}%"); 
             })
-            ->when($request->category_id, function ($query, $categoryId) {
-                $query->where('category_id', $categoryId);
+            ->when($request->category, function ($query, $category) {
+                $query->whereHas('category', fn ($q) => $q->where('name', $category)); 
             })
-            ->when($request->genre_id, function ($query, $genreId) {
-                $query->where('genre_id', $genreId);
+            ->when($request->genre, function ($query, $genre) {
+                $query->whereHas('genre', fn ($q) => $q->where('name', $genre));
             })
             ->when($request->sort, function ($query, $sort) {
                 return match ($sort) {
@@ -36,21 +36,15 @@ class WorkController extends Controller
                 $query->latest();
             })
             ->paginate(10)
-            ->withQueryString();
+            ->withQueryString(); // untuk mempertahankan query string saat melakukan pagination
 
-        $categories = Category::orderBy('name')->get();
-        $genres = Genre::orderBy('name')->get();
-
-        return view('user.works.index', compact('works', 'categories', 'genres'));
+        return view('user.works.index', compact('works'));
     }
 
     // Menampilkan form tambah karya
     public function create()
     {
-        $categories = Category::orderBy('name')->get();
-        $genres = Genre::orderBy('name')->get();
-
-        return view('user.works.form', compact('categories', 'genres'));
+        return view('user.works.form');
     }
 
     // Menyimpan karya baru
@@ -58,14 +52,21 @@ class WorkController extends Controller
     {
         $validated = $request->validate([
             'title' => 'required|string|max:255',
-            'category_id' => 'required|exists:categories,id',
-            'genre_id' => 'required|exists:genres,id',
+            'category' => 'required|string|in:Cerpen,Puisi,Artikel,Esai,Opini',
+            'genre' => 'required|string|in:Fiksi,Non Fiksi,Persahabatan,Kehidupan,Pendidikan',
             'content' => 'required|string',
         ]);
 
-        $validated['user_id'] = Auth::id();
+        $category = Category::firstOrCreate(['name' => $validated['category']]); 
+        $genre = Genre::firstOrCreate(['name' => $validated['genre']]);
 
-        Work::create($validated);
+        Work::create([
+            'title' => $validated['title'],
+            'category_id' => $category->id,
+            'genre_id' => $genre->id,
+            'content' => $validated['content'],
+            'user_id' => Auth::id(),
+        ]);
 
         return redirect()
             ->route('works.index')
@@ -77,44 +78,53 @@ class WorkController extends Controller
     {
         // Ditambahkan: muat komentar beserta user-nya
         $work->load(['user', 'category', 'genre', 'comments' => fn($q) => $q->with('user')->latest()]);
+        $work->loadCount('likes'); // Fitur like: hitung jumlah like
 
         // Ditambahkan: catat/perbarui riwayat baca user
-        ReadingHistory::updateOrCreate(
+        ReadingHistory::updateOrCreate( // Jika sudah ada riwayat baca untuk karya ini, perbarui timestamp-nya; jika belum, buat baru
             ['user_id' => Auth::id(), 'work_id' => $work->id],
             ['read_at' => now()]
         );
 
-        return view('user.works.show', compact('work'));
+        // Fitur like: cek apakah user sudah like karya ini
+        $isLiked = $work->likes()->where('user_id', Auth::id())->exists();
+
+        return view('user.works.show', compact('work', 'isLiked'));
     }
 
     // Menampilkan form edit karya
     public function edit(Work $work)
     {
-        abort_unless($work->user_id === Auth::id(), 403);
+        abort_unless($work->user_id === Auth::id(), 403); 
 
-        $categories = Category::orderBy('name')->get();
-        $genres = Genre::orderBy('name')->get();
-
-        return view('user.works.form', compact('work', 'categories', 'genres'));
+        return view('user.works.form', compact('work'));
     }
 
     // Memperbarui karya
     public function update(Request $request, Work $work)
     {
-        abort_unless($work->user_id === Auth::id(), 403);
+        abort_unless($work->user_id === Auth::id(), 403); // untuk memastikan user yang mengedit adalah pemilik karya
 
         $validated = $request->validate([
             'title' => 'required|string|max:255',
-            'category_id' => 'required|exists:categories,id',
-            'genre_id' => 'required|exists:genres,id',
+            'category' => 'required|string|in:Cerpen,Puisi,Artikel,Esai,Opini',
+            'genre' => 'required|string|in:Fiksi,Non Fiksi,Persahabatan,Kehidupan,Pendidikan',
             'content' => 'required|string',
         ]);
 
-        $work->update($validated);
+        $category = Category::firstOrCreate(['name' => $validated['category']]); // firstOrCreate untuk memastikan kategori dan genre ada di database,
+        $genre = Genre::firstOrCreate(['name' => $validated['genre']]);
+
+        $work->update([
+            'title' => $validated['title'],
+            'category_id' => $category->id,
+            'genre_id' => $genre->id,
+            'content' => $validated['content'],
+        ]);
 
         return redirect()
             ->route('works.index')
-            ->with('success', 'Karya berhasil diperbarui.');
+            ->with('success', 'Karya berhasil diperbarui.'); 
     }
 
     // Menghapus karya
@@ -128,12 +138,28 @@ class WorkController extends Controller
             ->route('works.index')
             ->with('success', 'Karya berhasil dihapus.');
     }
+    // Unduh satu karya sebagai PDF
     public function downloadPdf(Work $work)
-{
-    $work->load(['user', 'category', 'genre']);
+    {
+        $work->load(['user', 'category', 'genre']);
 
-    return Pdf::loadView('user.works.pdf', compact('work'))
-        ->setPaper('a4', 'portrait')
-        ->download('karya-' . $work->id . '.pdf');
-}
+        $pdf = Pdf::loadView('user.works.pdf', compact('work'))
+            ->setPaper('a4', 'portrait');
+
+        return $pdf->download('karya-' . $work->id . '.pdf');
+    }
+
+    // Fitur like: tambah like jika belum ada, hapus like jika sudah ada
+    public function toggleLike(Work $work)
+    {
+        $like = $work->likes()->where('user_id', Auth::id())->first();
+
+        if ($like) {
+            $like->delete();
+        } else {
+            $work->likes()->create(['user_id' => Auth::id()]);
+        }
+
+        return back();
+    }
 }

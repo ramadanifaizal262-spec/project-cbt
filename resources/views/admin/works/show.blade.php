@@ -33,12 +33,20 @@
                 <span class="work-category">{{ $work->category->name ?? '-' }}</span>
                 <span class="work-genre">{{ $work->genre->name ?? '-' }}</span>
                 <span class="work-date">{{ $work->created_at->translatedFormat('d F Y') }}</span>
+
+                {{-- Fitur like --}}
+                <form action="{{ route('works.like', $work) }}" method="POST" style="display:inline;">
+                    @csrf
+                    <button type="submit" class="btn-outline">
+                        {{ $isLiked ? 'Batal Suka' : 'Suka' }} ({{ $work->likes_count }})
+                    </button>
+                </form>
             </div>
 
             <div class="work-content">{{ $work->content }}</div>
         </section>
 
-        {{-- Ditambahkan: section komentar untuk admin (admin bisa komentar, tanpa hapus) --}}
+        
         <section class="content-card" id="komentar">
             <div class="card-heading">
                 <div>

@@ -49,18 +49,16 @@
                     <div>
                         <label>Kategori</label>
 
-                        <select name="category_id" required>
-                            <option value="">Pilih Kategori</option>
-
-                            @foreach($categories as $category)
-                            <option value="{{ $category->id }}" @selected(old('category_id', $work->category_id ?? '')
-                                == $category->id)>
-                                {{ $category->name }}
-                            </option>
-                            @endforeach
+                        <select name="category" required>
+                            <option value="">-- Pilih Kategori --</option>
+                            <option value="Cerpen">Cerpen</option>
+                            <option value="Puisi">Puisi</option>
+                            <option value="Artikel">Artikel</option>
+                            <option value="Esai">Esai</option>
+                            <option value="Opini">Opini</option>
                         </select>
 
-                        @error('category_id')
+                        @error('category')
                         <small class="error">{{ $message }}</small>
                         @enderror
                     </div>
@@ -68,18 +66,16 @@
                     <div>
                         <label>Genre</label>
 
-                        <select name="genre_id" required>
-                            <option value="">Pilih Genre</option>
-
-                            @foreach($genres as $genre)
-                            <option value="{{ $genre->id }}" @selected(old('genre_id', $work->genre_id ?? '') ==
-                                $genre->id)>
-                                {{ $genre->name }}
-                            </option>
-                            @endforeach
+                        <select name="genre" required>
+                            <option value="">-- Pilih Genre --</option>
+                            <option value="Fiksi">Fiksi</option>
+                            <option value="Non Fiksi">Non Fiksi</option>
+                            <option value="Persahabatan">Persahabatan</option>
+                            <option value="Kehidupan">Kehidupan</option>
+                            <option value="Pendidikan">Pendidikan</option>
                         </select>
 
-                        @error('genre_id')
+                        @error('genre')
                         <small class="error">{{ $message }}</small>
                         @enderror
                     </div>
@@ -102,7 +98,7 @@
                     </a>
 
                     <button type="submit" class="btn-primary">
-                        {{ isset($work) ? 'Simpan Perubahan' : 'Publikasikan Karya' }}
+                        {{ isset($work) ? 'Simpan Perubahan' : 'Tambah Karya' }}
                     </button>
 
                 </div>

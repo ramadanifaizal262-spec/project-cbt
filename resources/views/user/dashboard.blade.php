@@ -50,6 +50,19 @@
 
         </section>
 
+        {{-- Chart diagram jumlah--}}
+        <section class="content-card">
+            <div class="card-heading">
+                <div>
+                    <h2>Pembaca Karya Saya</h2>
+                    <p>Jumlah pembaca tiap karya kamu.</p>
+                </div>
+            </div>
+            <div style="max-width: 250px;">
+                <canvas id="chartPembaca"></canvas>
+            </div>
+        </section>
+
         <section class="content-card">
 
             <div class="card-heading">
@@ -63,6 +76,30 @@
                     + Buat Karya
                 </a>
             </div>
+
+            <form method="GET" class="filter-form">
+                <input type="text" name="search" placeholder="Cari judul karya..." value="{{ request('search') }}">
+
+                <select name="category">
+                    <option value="">Semua Kategori</option>
+                    <option value="Cerpen" @selected(request('category') == 'Cerpen')>Cerpen</option>
+                    <option value="Puisi" @selected(request('category') == 'Puisi')>Puisi</option>
+                    <option value="Artikel" @selected(request('category') == 'Artikel')>Artikel</option>
+                    <option value="Esai" @selected(request('category') == 'Esai')>Esai</option>
+                    <option value="Opini" @selected(request('category') == 'Opini')>Opini</option>
+                </select>
+
+                <select name="genre">
+                    <option value="">Semua Genre</option>
+                    <option value="Fiksi" @selected(request('genre') == 'Fiksi')>Fiksi</option>
+                    <option value="Non Fiksi" @selected(request('genre') == 'Non Fiksi')>Non Fiksi</option>
+                    <option value="Persahabatan" @selected(request('genre') == 'Persahabatan')>Persahabatan</option>
+                    <option value="Kehidupan" @selected(request('genre') == 'Kehidupan')>Kehidupan</option>
+                    <option value="Pendidikan" @selected(request('genre') == 'Pendidikan')>Pendidikan</option>
+                </select>
+
+                <button type="submit" class="btn-primary">Cari</button>
+            </form>
 
             <div class="table-wrapper">
 
@@ -117,6 +154,31 @@
     </main>
 
 </div>
+
+{{-- Chart --}}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const labels = @json($chartLabels);
+    const data = @json($chartData);
+    const kosong = labels.length === 1 && labels[0] === 'Belum ada data';
+ 
+    new Chart(document.getElementById('chartPembaca'), {
+        type: 'doughnut',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: data,
+                backgroundColor: kosong ? ['#e5e0d8'] : ['#f97316', '#18181b', '#fb923c', '#d6ccc2', '#c2410c', '#52525b']
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+</script>
 
 @endsection
 

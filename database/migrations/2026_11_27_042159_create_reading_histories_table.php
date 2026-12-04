@@ -16,8 +16,8 @@ return new class extends Migration
                 ->cascadeOnDelete();
 
             $table->foreignId('work_id')
-                ->constrained('works')
-                ->cascadeOnDelete();
+                ->constrained('works') // untuk menghubungkan dengan tabel works
+                ->cascadeOnDelete(); 
 
             $table->timestamp('read_at')->useCurrent();
 
@@ -27,6 +27,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('reading_histories');
+        Schema::dropIfExists('reading_histories'); 
     }
 };

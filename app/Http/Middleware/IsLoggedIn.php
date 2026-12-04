@@ -13,7 +13,7 @@ class IsLoggedIn
      *
      * @param  Closure(Request): (Response)  $next
      */
-    public function handle(Request $request, Closure $next, ?string $role = null): Response
+    public function handle(Request $request, Closure $next, ?string $role = null): Response //  untuk memeriksa apakah pengguna yang login memiliki peran tertentu (misalnya 'admin' atau 'user')
     {
         if (!$request->user()) {
             return redirect()->route('login');
